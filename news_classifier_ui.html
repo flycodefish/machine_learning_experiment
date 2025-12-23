@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻分类系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .result-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .predict-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .predict-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .category-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .confidence {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #3498db;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .confidence.high {
+            background: #2ecc71;
+        }
+        
+        .confidence.medium {
+            background: #f39c12;
+        }
+        
+        .confidence.low {
+            background: #e74c3c;
+        }
+        
+        .top-categories {
+            margin-top: 20px;
+        }
+        
+        .category-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .category-label {
+            width: 100px;
+            font-size: 14px;
+        }
+        
+        .bar-container {
+            flex: 1;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+        
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .bar-percent {
+            width: 50px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #ffeaea;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c0392b;
+            margin-top: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .model-info {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 新闻分类系统</h1>
+            <p class="subtitle">基于机器学习的新闻自动分类工具</p>
+            <p class="model-info">使用TF-IDF特征和机器学习模型，支持14个新闻类别分类</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="input-section">
+                <h2>输入新闻内容</h2>
+                <textarea id="newsInput" placeholder="请在此处输入新闻内容...&#10;&#10;例如：&#10;北京时间今天上午，NBA总决赛第五场在洛杉矶举行，湖人队以108比102战胜凯尔特人队，夺得总冠军。&#10;这场比赛非常精彩，双方球员都表现出色..."></textarea>
+                
+                <div class="button-group">
+                    <button class="predict-btn" onclick="predictCategory()">🔍 分类预测</button>
+                    <button class="clear-btn" onclick="clearInput()">🗑️ 清空内容</button>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>正在分析新闻内容，请稍候...</p>
+                </div>
+            </section>
+            
+            <section class="result-section">
+                <h2>分类结果</h2>
+                <div id="resultContainer">
+                    <p style="color: #7f8c8d; text-align: center; padding: 40px;">
+                        输入新闻内容后，点击"分类预测"查看结果
+                    </p>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>新闻分类系统 | 基于机器学习 | 准确率: 89.0%</p>
+            <p>支持类别: 体育、娱乐、家居、房产、教育、时尚、时政、游戏、科技、财经、彩票、股票、社会、星座</p>
+        </footer>
+    </div>
+    
+    <script>
+        async function predictCategory() {
+            const input = document.getElementById('newsInput').value.trim();
+            const resultContainer = document.getElementById('resultContainer');
+            const loading = document.getElementById('loading');
+            
+            if (!input) {
+                resultContainer.innerHTML = `
+                    <div class="error">
+                        <strong>错误：</strong>请输入新闻内容
+                    </div>
+                `;
+                return;
+            }
+            
+            // 显示加载动画
+            loading.style.display = 'block';
+            resultContainer.innerHTML = '';
+            
+            try {
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: input })
+                });
+                
+                const data = await response.json();
+                
+                // 隐藏加载动画
+                loading.style.display = 'none';
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `
+                        <div class="error">
+                            <strong>错误：</strong>${data.error}
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // 根据置信度设置样式
+                let confidenceClass = 'medium';
+                if (data.confidence > 0.8) confidenceClass = 'high';
+                else if (data.confidence < 0.6) confidenceClass = 'low';
+                
+                // 生成top类别条
+                let topCategoriesHTML = '';
+                if (data.top_categories) {
+                    data.top_categories.forEach(item => {
+                        const percent = (item.probability * 100).toFixed(1);
+                        topCategoriesHTML += `
+                            <div class="category-bar">
+                                <span class="category-label">${item.category}</span>
+                                <div class="bar-container">
+                                    <div class="bar" style="width: ${percent}%"></div>
+                                </div>
+                                <span class="bar-percent">${percent}%</span>
+                            </div>
+                        `;
+                    });
+                }
+                
+                resultContainer.innerHTML = `
+                    <div class="result-item">
+                        <div class="category-name">${data.predicted_category}</div>
+                        ${data.confidence ? `
+                            <div class="confidence ${confidenceClass}">
+                                置信度: ${(data.confidence * 100).toFixed(1)}%
+                            </div>
+                        ` : ''}
+                        
+                        <div style="margin: 15px 0;">
+                            <strong>原始文本预览：</strong>
+                            <p style="color: #666; font-style: italic; margin-top: 5px;">
+                                "${data.text}"
+                            </p>
+                        </div>
+                        
+                        ${topCategoriesHTML ? `
+                            <div class="top-categories">
+                                <strong>Top 5 类别：</strong>
+                                ${topCategoriesHTML}
+                            </div>
+                        ` : ''}
+                        
+                        <div style="margin-top: 20px; font-size: 12px; color: #95a5a6;">
+                            <strong>处理后的文本：</strong>
+                            <p>${data.processed_text}</p>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                resultContainer.innerHTML = `
+                    <div class="error">
+                        <strong>网络错误：</strong>无法连接到API服务器
+                        <p style="margin-top: 10px; font-size: 14px;">
+                            请确保API服务正在运行：<br>
+                            <code>python news_classification_api.py</code>
+                        </p>
+                    </div>
+                `;
+            }
+        }
+        
+        function clearInput() {
+            document.getElementById('newsInput').value = '';
+            document.getElementById('resultContainer').innerHTML = `
+                <p style="color: #7f8c8d; text-align: center; padding: 40px;">
+                    输入新闻内容后，点击"分类预测"查看结果
+                </p>
+            `;
+        }
+        
+        // 添加示例数据按钮
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttonGroup = document.querySelector('.button-group');
+            const exampleBtn = document.createElement('button');
+            exampleBtn.textContent = '📋 示例';
+            exampleBtn.style.background = '#2ecc71';
+            exampleBtn.onclick = insertExample;
+            buttonGroup.appendChild(exampleBtn);
+        });
+        
+        function insertExample() {
+            const examples = [
+                "北京时间今天上午，NBA总决赛第五场在洛杉矶举行，湖人队以108比102战胜凯尔特人队，夺得总冠军。",
+                "今天股市大涨，上证指数突破3500点，科技股表现尤为突出，多家公司涨停。",
+                "教育部今日发布通知，要求各地加强中小学安全教育，确保学生暑期安全。",
+                "新款iPhone今日正式发布，搭载A15芯片，支持5G网络，摄像头性能大幅提升。"
+            ];
+            
+            const randomExample = examples[Math.floor(Math.random() * examples.length)];
+            document.getElementById('newsInput').value = randomExample;
+        }
+    </script>
+</body>
+</html>
